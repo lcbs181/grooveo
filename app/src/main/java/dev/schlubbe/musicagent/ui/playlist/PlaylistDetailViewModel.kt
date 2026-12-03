@@ -107,6 +107,22 @@ class PlaylistDetailViewModel @Inject constructor(
         }
     }
 
+    /** Drag-and-drop result: the whole new order at once. Applied optimistically
+     * so the list does not jump back while the repository writes. */
+    fun reorderTracks(trackIds: List<String>) {
+        val current = _uiState.value.playlist ?: return
+        if (current.tracks.map { it.track.id } == trackIds) return
+        val byId = current.tracks.associateBy { it.track.id }
+        val optimistic = trackIds.mapNotNull { byId[it] }
+        if (optimistic.size != current.tracks.size) return
+        _uiState.value = _uiState.value.copy(playlist = current.copy(tracks = optimistic))
+        viewModelScope.launch {
+            runCatching { playlistRepository.reorder(playlistId, trackIds) }
+                .onSuccess { playlist -> _uiState.value = _uiState.value.copy(playlist = playlist) }
+                .onFailure { load() }
+        }
+    }
+
     fun updateDetails(name: String, description: String?, accentColorKey: String?, moodTags: List<String>) {
         viewModelScope.launch {
             runCatching { playlistRepository.updateDetails(playlistId, name, description, accentColorKey, moodTags) }

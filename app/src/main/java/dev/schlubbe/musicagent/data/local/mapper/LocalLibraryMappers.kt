@@ -39,6 +39,7 @@ fun PlaylistWithCount.toPlaylistOutDto(): PlaylistOutDto = PlaylistOutDto(
     accentColorKey = playlist.accentColorKey,
     moodTags = playlist.moodTags?.split(",")?.filter { it.isNotBlank() } ?: emptyList(),
     coverPath = playlist.coverPath,
+    firstThumbnailUrl = firstThumbnailUrl,
 )
 
 fun PlaylistTrackEntity.toPlaylistTrackOutDto(): PlaylistTrackOutDto =

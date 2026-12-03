@@ -28,6 +28,7 @@ data class PlaylistOutDto(
     val accentColorKey: String? = null,
     val moodTags: List<String> = emptyList(),
     val coverPath: String? = null,
+    val firstThumbnailUrl: String? = null,
 )
 
 data class PlaylistTrackOutDto(

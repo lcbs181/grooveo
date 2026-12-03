@@ -30,6 +30,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
@@ -113,6 +122,71 @@ fun PlaylistDetailScreen(
     var editedAccentColorKey by remember(playlist?.id) { mutableStateOf(playlist?.accentColorKey) }
     var showSavedFlash by remember { mutableStateOf(false) }
 
+    // Drag-and-drop reordering in edit mode: while a row is held, the order
+    // lives in dragTracks; on release it is committed in one reorderTracks call.
+    val listState = rememberLazyListState()
+    var dragTracks by remember { mutableStateOf<List<PlaylistTrackOutDto>>(emptyList()) }
+    var draggingId by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+
+    fun swapIfNeeded() {
+        val id = draggingId ?: return
+        val visible = listState.layoutInfo.visibleItemsInfo
+        val dragged = visible.firstOrNull { it.key == id } ?: return
+        val center = dragged.offset + dragOffset + dragged.size / 2f
+        val ids = dragTracks.map { it.track.id }
+        val target = visible.firstOrNull {
+            it.key != id && it.key in ids && center >= it.offset && center < it.offset + it.size
+        } ?: return
+        val from = ids.indexOf(id)
+        val to = ids.indexOf(target.key)
+        dragTracks = dragTracks.toMutableList().apply { add(to, removeAt(from)) }
+        dragOffset += dragged.offset - target.offset
+        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+    }
+
+    fun startDrag(id: String) {
+        dragTracks = playlist?.tracks ?: return
+        draggingId = id
+        dragOffset = 0f
+        haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+    }
+
+    fun dragBy(dy: Float) {
+        if (draggingId == null) return
+        dragOffset += dy
+        swapIfNeeded()
+    }
+
+    fun endDrag() {
+        if (draggingId == null) return
+        viewModel.reorderTracks(dragTracks.map { it.track.id })
+        draggingId = null
+        dragOffset = 0f
+    }
+
+    // Auto-scroll while a row is held near the top or bottom edge.
+    LaunchedEffect(draggingId) {
+        while (draggingId != null) {
+            withFrameNanos { }
+            val info = listState.layoutInfo
+            val dragged = info.visibleItemsInfo.firstOrNull { it.key == draggingId } ?: continue
+            val top = dragged.offset + dragOffset
+            val bottom = top + dragged.size
+            val edge = 96f
+            val delta = when {
+                bottom > info.viewportEndOffset - info.afterContentPadding - edge -> 14f
+                top < info.viewportStartOffset + edge -> -14f
+                else -> 0f
+            }
+            if (delta != 0f) {
+                val consumed = listState.scrollBy(delta)
+                dragOffset += consumed
+                swapIfNeeded()
+            }
+        }
+    }
+
     LaunchedEffect(uiState.artistNavTarget) {
         uiState.artistNavTarget?.let { (source, sourceId) ->
             onArtistSelected(source, sourceId)
@@ -150,7 +224,7 @@ fun PlaylistDetailScreen(
                 modifier = Modifier.padding(padding).padding(16.dp),
             )
             else -> PullRefresh(onRefresh = viewModel::load, modifier = Modifier.padding(padding).fillMaxSize()) {
-                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalChromeInset.current)) {
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalChromeInset.current)) {
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 10.dp),
@@ -289,7 +363,7 @@ fun PlaylistDetailScreen(
                             ) {
                                 Icon(phosphorIcon("info"), contentDescription = null, tint = Canopy.neutral500, modifier = Modifier.size(16.dp))
                                 Text(
-                                    "Ordne Titel mit den Pfeilen neu an oder entferne sie unten.",
+                                    "Halte den Griff rechts gedrückt und ziehe Titel an die gewünschte Stelle.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Canopy.neutral500,
                                 )
@@ -297,19 +371,50 @@ fun PlaylistDetailScreen(
                         }
                     }
                     if (playlist.tracks.isNotEmpty()) {
-                        itemsIndexed(playlist.tracks, key = { _, item -> item.track.id }) { zeroBasedIndex, item ->
+                        val shownTracks = if (draggingId != null) dragTracks else playlist.tracks
+                        itemsIndexed(shownTracks, key = { _, item -> item.track.id }) { zeroBasedIndex, item ->
+                            val trackId = item.track.id
+                            val isDragging = trackId == draggingId
                             PlaylistTrackRow(
                                 index = zeroBasedIndex + 1,
                                 item = item,
                                 playlistId = playlist.id,
-                                isLiked = item.track.id in uiState.likedTrackIds,
+                                isLiked = trackId in uiState.likedTrackIds,
                                 isEditing = isEditing,
+                                isDragging = isDragging,
+                                modifier = if (isDragging) {
+                                    Modifier.zIndex(1f).graphicsLayer {
+                                        translationY = dragOffset
+                                        scaleX = 1.02f
+                                        scaleY = 1.02f
+                                    }
+                                } else {
+                                    Modifier.animateItem()
+                                },
+                                rowDragModifier = if (isEditing) {
+                                    Modifier.pointerInput(trackId) {
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = { startDrag(trackId) },
+                                            onDrag = { change, amount -> change.consume(); dragBy(amount.y) },
+                                            onDragEnd = { endDrag() },
+                                            onDragCancel = { endDrag() },
+                                        )
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                                dragHandleModifier = Modifier.pointerInput(trackId) {
+                                    detectDragGestures(
+                                        onDragStart = { startDrag(trackId) },
+                                        onDrag = { change, amount -> change.consume(); dragBy(amount.y) },
+                                        onDragEnd = { endDrag() },
+                                        onDragCancel = { endDrag() },
+                                    )
+                                },
                                 onClick = {
                                     viewModel.playTrack(item)
                                     onTrackSelected()
                                 },
-                                onMoveUp = { viewModel.moveTrack(item, -1) },
-                                onMoveDown = { viewModel.moveTrack(item, 1) },
                                 onRemove = { viewModel.removeTrack(item) },
                                 onLikeClick = { viewModel.onLikeToggled(item.track.toTrackResultDto()) },
                                 onAddToPlaylistClick = { viewModel.onAddToPlaylistClicked(item.track.toTrackResultDto()) },
@@ -419,9 +524,11 @@ private fun PlaylistTrackRow(
     playlistId: String,
     isLiked: Boolean,
     isEditing: Boolean,
+    isDragging: Boolean,
+    modifier: Modifier,
+    rowDragModifier: Modifier,
+    dragHandleModifier: Modifier,
     onClick: () -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
     onRemove: () -> Unit,
     onLikeClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
@@ -445,8 +552,10 @@ private fun PlaylistTrackRow(
     )
     SwipeToDismissBox(
         state = dismissState,
+        modifier = modifier,
         enableDismissFromStartToEnd = true,
         enableDismissFromEndToStart = false,
+        gesturesEnabled = !isEditing,
         backgroundContent = { dev.schlubbe.musicagent.ui.components.QueueSwipeBackdrop(dismissState) },
     ) {
         var menuExpanded by remember { mutableStateOf(false) }
@@ -454,8 +563,15 @@ private fun PlaylistTrackRow(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(dawnContainer)
-                .clickable(onClick = {
+                .then(
+                    if (isDragging) {
+                        Modifier.clip(CanopyShapes.small).background(Canopy.surface)
+                    } else {
+                        Modifier.background(dawnContainer)
+                    },
+                )
+                .then(rowDragModifier)
+                .clickable(enabled = !isEditing, onClick = {
                     sweepTrigger++
                     onClick()
                 })
@@ -506,10 +622,19 @@ private fun PlaylistTrackRow(
                     }
                 }
                 if (isEditing) {
-                    Row {
-                        CanopyIconButton(icon = phosphorIcon("arrow-up"), onClick = onMoveUp, size = 32.dp)
-                        CanopyIconButton(icon = phosphorIcon("arrow-down"), onClick = onMoveDown, size = 32.dp)
-                        CanopyIconButton(icon = phosphorIcon("minus-circle"), onClick = onRemove, size = 32.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CanopyIconButton(icon = phosphorIcon("minus-circle"), onClick = onRemove, size = 32.dp, contentDescription = "Entfernen")
+                        Box(
+                            modifier = Modifier.size(40.dp).then(dragHandleModifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                phosphorIcon("dots-six-vertical"),
+                                contentDescription = "Zum Verschieben ziehen",
+                                tint = if (isDragging) Canopy.accent else Canopy.neutral500,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -553,20 +678,10 @@ private fun PlaylistTrackRow(
                                 )
                             }
                         }
-                        // Static drag-handle glyph per the design - reordering itself
-                        // happens via the explicit up/down/remove buttons in edit mode
-                        // (PlaylistDetailViewModel.moveTrack), not a real drag gesture.
-                        Icon(
-                            phosphorIcon("dots-six-vertical"),
-                            contentDescription = null,
-                            tint = Canopy.neutral400,
-                            modifier = Modifier.size(18.dp).padding(start = 4.dp),
-                        )
                     }
                 }
             }
         }
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Canopy.divider))
         }
     }
 }
@@ -631,9 +746,10 @@ private fun PlaylistHeader(
                     .clickable(onClickLabel = "Cover wählen", onClick = onCoverClick),
                 contentAlignment = Alignment.Center,
             ) {
-                if (playlist.coverPath != null) {
+                val firstThumb = playlist.tracks.firstNotNullOfOrNull { it.track.thumbnailUrl }
+                if (playlist.coverPath != null || firstThumb != null) {
                     AsyncImage(
-                        model = java.io.File(playlist.coverPath),
+                        model = playlist.coverPath?.let { java.io.File(it) } ?: firstThumb,
                         contentDescription = "Playlist-Cover",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.matchParentSize(),

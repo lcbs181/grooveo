@@ -1094,7 +1094,8 @@ private fun AlbumArt(url: String?, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         if (url != null) {
-            AsyncImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize())
+            // Crop: YouTube thumbnails are 16:9, Fit left coloured bands beside them
+            AsyncImage(model = url, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             Icon(
                 phosphorIcon("waveform"),

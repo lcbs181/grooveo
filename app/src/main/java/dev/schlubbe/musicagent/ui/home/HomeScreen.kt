@@ -89,6 +89,7 @@ fun HomeScreen(
     onOpenPodcasts: () -> Unit = {},
     onPodcastShowClick: (String) -> Unit = {},
     onOpenAdvent: () -> Unit = {},
+    onPlaylistClick: (String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -149,6 +150,10 @@ fun HomeScreen(
                             },
                         )
                     }
+                }
+
+                if (uiState.playlists.isNotEmpty()) {
+                    item { PlaylistShelf(uiState.playlists, onPlaylistClick) }
                 }
 
                 if (uiState.onRepeat.isNotEmpty()) {
@@ -777,6 +782,72 @@ private fun TrackShelf(title: String, subtitle: String, tracks: List<TrackResult
                         color = Canopy.neutral400,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The user's own playlists, newest edits as the repository lists them;
+ * tapping a card opens the playlist. Cover: the picked image, else the first song's cover, else the
+ * playlist's accent colour with the stack glyph (same as in Bibliothek). */
+@Composable
+private fun PlaylistShelf(
+    playlists: List<dev.schlubbe.musicagent.data.remote.dto.PlaylistOutDto>,
+    onClick: (String) -> Unit,
+) {
+    Column(modifier = Modifier.padding(top = SECTION_GAP.dp)) {
+        Text(
+            "Deine Playlists",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Canopy.text,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        )
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(playlists, key = { it.id }) { playlist ->
+                Column(modifier = Modifier.width(SHELF_CARD_SIZE.dp).clickable { onClick(playlist.id) }) {
+                    Box(
+                        modifier = Modifier
+                            .size(SHELF_CARD_SIZE.dp)
+                            .clip(CanopyShapes.medium)
+                            .background(dev.schlubbe.musicagent.ui.theme.accentColorFor(playlist.accentColorKey, playlist.id)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val cover = playlist.coverPath
+                        val firstThumb = playlist.firstThumbnailUrl
+                        if (cover != null) {
+                            AsyncImage(
+                                model = java.io.File(cover),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize(),
+                            )
+                        } else if (firstThumb != null) {
+                            AsyncImage(
+                                model = firstThumb,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize(),
+                            )
+                        } else {
+                            Icon(phosphorIcon("stack"), contentDescription = null, tint = Canopy.text, modifier = Modifier.size(32.dp))
+                        }
+                    }
+                    Text(
+                        playlist.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Canopy.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    Text(
+                        "${playlist.trackCount} Titel",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Canopy.neutral400,
+                        maxLines = 1,
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }

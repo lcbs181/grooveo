@@ -764,7 +764,7 @@ class HomeViewModel @Inject constructor(
             runCatching { playlistRepository.list() }
                 .onSuccess { playlists ->
                     _uiState.value = _uiState.value.copy(
-                        playlists = playlists.take(SHELF_LIMIT),
+                        playlists = playlists,
                         isPlaylistsLoading = false,
                     )
                 }

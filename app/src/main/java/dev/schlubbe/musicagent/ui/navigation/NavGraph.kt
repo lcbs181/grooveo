@@ -347,6 +347,7 @@ fun MusicAgentNavGraph(
                     onSettingsClick = { navController.navigate(Routes.SETTINGS) },
                     onWhatsNewClick = { navController.navigate(Routes.WHATS_NEW) },
                     onOpenAdvent = { navController.navigate(Routes.ADVENT) },
+                    onPlaylistClick = { navController.navigate(Routes.playlistDetail(it)) },
                     onOpenPodcasts = { navController.navigate(Routes.PODCASTS) },
                     onPodcastShowClick = { navController.navigate(Routes.podcastDetail(it)) },
                     onArtistClick = { source, sourceId ->

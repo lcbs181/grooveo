@@ -9,6 +9,8 @@ import dev.schlubbe.musicagent.data.local.entity.PlaylistEntity
 data class PlaylistWithCount(
     @Embedded val playlist: PlaylistEntity,
     val trackCount: Int,
+    // first song's cover, the fallback when the playlist has no own picture
+    val firstThumbnailUrl: String? = null,
 )
 
 @Dao
@@ -17,7 +19,11 @@ interface PlaylistDao {
         """
         SELECT playlists.*, (
             SELECT COUNT(*) FROM playlist_tracks WHERE playlist_tracks.playlistId = playlists.id
-        ) AS trackCount
+        ) AS trackCount, (
+            SELECT thumbnailUrl FROM playlist_tracks
+            WHERE playlist_tracks.playlistId = playlists.id AND thumbnailUrl IS NOT NULL
+            ORDER BY position LIMIT 1
+        ) AS firstThumbnailUrl
         FROM playlists ORDER BY createdAt DESC
         """,
     )
@@ -27,7 +33,11 @@ interface PlaylistDao {
         """
         SELECT playlists.*, (
             SELECT COUNT(*) FROM playlist_tracks WHERE playlist_tracks.playlistId = playlists.id
-        ) AS trackCount
+        ) AS trackCount, (
+            SELECT thumbnailUrl FROM playlist_tracks
+            WHERE playlist_tracks.playlistId = playlists.id AND thumbnailUrl IS NOT NULL
+            ORDER BY position LIMIT 1
+        ) AS firstThumbnailUrl
         FROM playlists WHERE id = :id
         """,
     )

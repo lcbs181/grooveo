@@ -1242,9 +1242,10 @@ private fun PlaylistGridCard(item: LibraryPlaylistItem, onClick: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     val cover = item.playlist.coverPath
-                    if (cover != null) {
+                    val firstThumb = item.playlist.firstThumbnailUrl
+                    if (cover != null || firstThumb != null) {
                         coil.compose.AsyncImage(
-                            model = java.io.File(cover),
+                            model = cover?.let { java.io.File(it) } ?: firstThumb,
                             contentDescription = null,
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                             modifier = Modifier.matchParentSize(),
