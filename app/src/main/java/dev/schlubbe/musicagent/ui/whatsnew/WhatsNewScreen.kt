@@ -36,14 +36,19 @@ private data class WhatsNewItem(val iconName: String, val title: String, val des
 // growing into a changelog (the full history lives in the GitHub release notes).
 private val ITEMS = listOf(
     WhatsNewItem(
-        "minus-circle",
-        "Aus Playlist entfernen",
-        "In jedem Song-Menü: Song direkt aus einer Playlist nehmen, egal wo du gerade bist",
+        "dots-six-vertical",
+        "Playlists sortieren",
+        "Beim Bearbeiten Songs einfach mit dem Finger an die richtige Stelle ziehen",
     ),
     WhatsNewItem(
-        "arrow-circle-down",
-        "Spotify-Import repariert",
-        "Exportify passt jetzt aufs Handy, und „Import starten“ erledigt den Export für dich",
+        "stack",
+        "Deine Playlists auf Start",
+        "Deine Playlists jetzt direkt auf dem Startbildschirm, mit dem Cover vom ersten Song",
+    ),
+    WhatsNewItem(
+        "squares-four",
+        "Cover ohne Ränder",
+        "Im Player füllt das Cover jetzt das ganze Quadrat aus",
     ),
 )
 
