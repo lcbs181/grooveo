@@ -41,3 +41,4 @@ tools/perf/traces/
 
 # release assets built locally (see docs/RELEASING.md)
 dist/
+graphify-out/
