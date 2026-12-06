@@ -274,8 +274,12 @@ private fun WelcomeStep(onNext: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))) {
-                    Image(painterResource(R.drawable.ic_dawn_background), contentDescription = null, modifier = Modifier.size(36.dp))
-                    Image(painterResource(R.drawable.ic_dawn_foreground), contentDescription = null, modifier = Modifier.size(36.dp))
+                    // launcher art is 108dp full bleed; show only the visible 72dp centre
+                    Image(
+                        painterResource(R.drawable.ic_dawn_logo),
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp).graphicsLayer { scaleX = 1.5f; scaleY = 1.5f },
+                    )
                 }
                 Text(stringResource(R.string.app_name), color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }

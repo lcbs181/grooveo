@@ -277,7 +277,11 @@ fun ArtistScreen(
 
                             // A plain YouTube channel's playlists are mostly series (Hörspiele,
                             // talks): they open as a show, in order and with resume.
-                            val plainChannel = artist.source == "ytmusic" && artist.monthlyListeners == null
+                            // Smaller musicians have no monthly-listener count either, so
+                            // singles or music videos mark a music page (Molly's albums
+                            // opened as Hörbuch series before).
+                            val plainChannel = artist.source == "ytmusic" && artist.monthlyListeners == null &&
+                                artist.singles.isEmpty() && artist.videos.isEmpty()
                             val openList = { item: ArtistShelfItem ->
                                 val list = Regex("[?&]list=((?:PL|OLAK5uy_)[\\w-]+)").find(item.sourceId)?.groupValues?.get(1)
                                 if (plainChannel && list != null) onShowSelected("yt:$list") else onPlaylistSelected(item.source, item.sourceId)
