@@ -34,21 +34,17 @@ private data class WhatsNewItem(val iconName: String, val title: String, val des
 
 // Only what is new in the current release - cleared on every version bump instead of
 // growing into a changelog (the full history lives in the GitHub release notes).
-private val ITEMS = listOf(
+// Everything in 0.8.4 is Dawn Music only, so the full edition shows no banner.
+private val ITEMS = if (!BuildConfig.DAWN) emptyList() else listOf(
     WhatsNewItem(
-        "dots-six-vertical",
-        "Playlists sortieren",
-        "Beim Bearbeiten Songs einfach mit dem Finger an die richtige Stelle ziehen",
+        "vinyl-record",
+        "Dein Jahr am Meer",
+        "Dein Musikjahr als Rückblick: deine Lieblingskünstler, Songs und Minuten – auf Start antippen",
     ),
     WhatsNewItem(
-        "stack",
-        "Deine Playlists auf Start",
-        "Deine Playlists jetzt direkt auf dem Startbildschirm, mit dem Cover vom ersten Song",
-    ),
-    WhatsNewItem(
-        "squares-four",
-        "Cover ohne Ränder",
-        "Im Player füllt das Cover jetzt das ganze Quadrat aus",
+        "sparkle",
+        "Neue Bilder",
+        "Leere Listen zeigen jetzt kleine Aquarelle vom Strand statt nur den Delfin",
     ),
 )
 
