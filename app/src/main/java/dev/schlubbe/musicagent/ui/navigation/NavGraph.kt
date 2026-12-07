@@ -114,6 +114,7 @@ object Routes {
     const val REMOTE_PLAYLIST_DETAIL = "remote_playlist/{source}/{sourceId}"
     const val PODCASTS = "podcasts"
     const val ADVENT = "advent"
+    const val RECAP = "recap"
     const val PODCAST_DETAIL = "podcast/{showId}"
 
     fun playlistDetail(playlistId: String) = "playlist/$playlistId"
@@ -157,6 +158,7 @@ private val BOTTOM_BAR_HIDDEN_ROUTES = setOf(
     Routes.EQUALIZER,
     Routes.TASTE_PICKER,
     Routes.SPOTIFY_IMPORT,
+    Routes.RECAP,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -347,6 +349,7 @@ fun MusicAgentNavGraph(
                     onSettingsClick = { navController.navigate(Routes.SETTINGS) },
                     onWhatsNewClick = { navController.navigate(Routes.WHATS_NEW) },
                     onOpenAdvent = { navController.navigate(Routes.ADVENT) },
+                    onOpenRecap = { navController.navigate(Routes.RECAP) },
                     onPlaylistClick = { navController.navigate(Routes.playlistDetail(it)) },
                     onOpenPodcasts = { navController.navigate(Routes.PODCASTS) },
                     onPodcastShowClick = { navController.navigate(Routes.podcastDetail(it)) },
@@ -433,6 +436,13 @@ fun MusicAgentNavGraph(
                     onShowSelected = { navController.navigate(Routes.podcastDetail(it)) },
                     onPlaylistSelected = { source, sourceId -> navController.navigate(Routes.remotePlaylistDetail(source, sourceId)) },
                     onPlaying = { navController.navigate(Routes.PLAYER) },
+                )
+            }
+            composable(Routes.RECAP) {
+                dev.schlubbe.musicagent.ui.recap.RecapScreen(
+                    onClose = { navController.popBackStack() },
+                    onPlaying = { navController.navigate(Routes.PLAYER) },
+                    onOpenPlaylist = { navController.navigate(Routes.playlistDetail(it)) { popUpTo(Routes.RECAP) { inclusive = true } } },
                 )
             }
             composable(Routes.PODCASTS) {

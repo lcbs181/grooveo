@@ -81,7 +81,7 @@ class EventReporter @Inject constructor(
                         listenedMs = listenedMs.coerceAtLeast(0), durationMs = durationMs, endReason = reason.name,
                     ),
                 )
-                if (startedAt % 50 == 0L) playEventDao.prune(System.currentTimeMillis() - PlaybackSignals.KEEP_MS)
+                if (startedAt % 50 == 0L) playEventDao.prune(System.currentTimeMillis() - PlaybackSignals.STORE_MS)
             }
         }
     }

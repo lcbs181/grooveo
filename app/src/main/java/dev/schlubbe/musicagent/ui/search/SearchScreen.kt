@@ -696,7 +696,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.allSections(
     val nothing = topTrack == null && uiState.artistResults.isEmpty() && uiState.podcastResults.isEmpty() &&
         uiState.hoerspielResults.isEmpty() && uiState.hoerbuchResults.isEmpty() && uiState.albumResults.isEmpty() && uiState.playlistResults.isEmpty()
     if (nothing) {
-        item { Text("Nichts gefunden", color = Canopy.neutral500, modifier = Modifier.padding(vertical = 24.dp)) }
+        item { dev.schlubbe.musicagent.ui.components.EmptyState("Nichts gefunden", 0.dp, dev.schlubbe.musicagent.R.drawable.dawn_empty_search) }
         return
     }
 

@@ -82,8 +82,11 @@ class PlaybackSignals(events: List<PlayEventEntity>, private val now: Long) {
         const val REPEAT_MIN = 3
         const val REDISCOVER_AFTER_MS = 60L * 24 * 3600_000
         const val COLD_START_EVENTS = 20
-        /** How much history is kept and read. */
+        /** How much history the recommendations read. */
         const val KEEP_MS = 180L * 24 * 3600_000
+
+        /** How much history is stored: back to the start of last year, for the year in review. */
+        const val STORE_MS = 400L * 24 * 3600_000
 
         /** How a play ended. [natural] is an end the player reached by itself. Very short
          * tracks count as skipped early below a quarter of their length. */

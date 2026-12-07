@@ -89,6 +89,7 @@ fun HomeScreen(
     onOpenPodcasts: () -> Unit = {},
     onPodcastShowClick: (String) -> Unit = {},
     onOpenAdvent: () -> Unit = {},
+    onOpenRecap: () -> Unit = {},
     onPlaylistClick: (String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -162,6 +163,13 @@ fun HomeScreen(
                             viewModel.onShelfTrackClicked(uiState.onRepeat, it)
                             onTrackSelected()
                         }
+                    }
+                }
+
+                // Further down than the Advent banner, so the two never sit together.
+                if (BuildConfig.DAWN && dev.schlubbe.musicagent.data.recommend.YearRecap.inSeason(dev.schlubbe.musicagent.ui.theme.HolidayClock.today())) {
+                    item {
+                        dev.schlubbe.musicagent.ui.recap.RecapBanner(onOpenRecap, Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp))
                     }
                 }
 

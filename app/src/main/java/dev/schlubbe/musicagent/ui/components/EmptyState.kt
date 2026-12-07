@@ -19,10 +19,10 @@ import dev.schlubbe.musicagent.BuildConfig
 import dev.schlubbe.musicagent.R
 import dev.schlubbe.musicagent.ui.theme.Canopy
 
-/** "Nothing here yet" line. The Dawn Music puts its watercolour dolphin above it, so an
- * empty list looks like a friendly start rather than a gap. */
+/** "Nothing here yet" line. Dawn Music puts a watercolour motif above it ([art], the
+ * dolphin by default), so an empty list looks like a friendly start rather than a gap. */
 @Composable
-fun EmptyState(text: String, horizontalPadding: Dp = 16.dp) {
+fun EmptyState(text: String, horizontalPadding: Dp = 16.dp, @androidx.annotation.DrawableRes art: Int = R.drawable.dawn_dolphin) {
     if (!BuildConfig.DAWN) {
         Text(text, color = Canopy.neutral500, modifier = Modifier.padding(horizontalPadding))
         return
@@ -32,7 +32,7 @@ fun EmptyState(text: String, horizontalPadding: Dp = 16.dp) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Image(painterResource(R.drawable.dawn_dolphin), contentDescription = null, modifier = Modifier.height(150.dp))
+        Image(painterResource(art), contentDescription = null, modifier = Modifier.height(150.dp))
         Text(text, color = Canopy.neutral500, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }

@@ -303,10 +303,10 @@ fun PlaylistDetailScreen(
                     }
                     if (playlist.tracks.isEmpty()) {
                         item {
-                            Text(
-                                "Noch keine Titel",
-                                color = Canopy.neutral500,
-                                modifier = Modifier.padding(20.dp),
+                            dev.schlubbe.musicagent.ui.components.EmptyState(
+                                "Noch keine Titel – füge im Player oder in der Suche Songs hinzu.",
+                                20.dp,
+                                dev.schlubbe.musicagent.R.drawable.dawn_empty_playlist,
                             )
                         }
                     } else if (!isEditing) {

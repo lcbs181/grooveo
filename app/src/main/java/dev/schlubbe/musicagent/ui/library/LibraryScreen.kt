@@ -337,7 +337,7 @@ private fun LibraryHomeContent(
 
         if (recentlyPlayed.isEmpty()) {
             item {
-                EmptyState("Noch keine Wiedergabe", dimens.horizontalPadding)
+                EmptyState("Noch keine Wiedergabe", dimens.horizontalPadding, dev.schlubbe.musicagent.R.drawable.dawn_empty_history)
             }
         } else {
             item {
@@ -403,6 +403,7 @@ private fun LikesTab(
         uiState.likes.isEmpty() -> EmptyState(
             "Noch keine Likes – tippe im Player auf das Herz, um Titel hier zu sammeln.",
             dimens.horizontalPadding,
+            dev.schlubbe.musicagent.R.drawable.dawn_empty_likes,
         )
         else -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalChromeInset.current)) {
             item {
@@ -601,7 +602,7 @@ private fun PlaylistsTab(
                 CircularProgressIndicator(modifier = Modifier.padding(dimens.horizontalPadding), color = Canopy.accent)
             }
             playlistItems.isEmpty() -> item {
-                EmptyState("Noch keine Playlists", dimens.horizontalPadding)
+                EmptyState("Noch keine Playlists", dimens.horizontalPadding, dev.schlubbe.musicagent.R.drawable.dawn_empty_playlists)
             }
             else -> items(playlistItems.chunked(2), key = { row -> row.joinToString("|") { it.key } }) { row ->
                 Row(
