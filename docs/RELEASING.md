@@ -41,7 +41,12 @@ In short:
    build type is signed with this machine's debug keystore
    (`~/.android/debug.keystore`) so it installs as an in-place update over the
    earlier releases. Build releases on the same machine, or copy that keystore -
-   a different key means users must uninstall first. Never ship
+   a different key means users must uninstall first. `app/build.gradle.kts` points the
+   debug signing config at that file explicitly, because with `XDG_CONFIG_HOME`
+   set the Android tools would otherwise use a new key in
+   `$XDG_CONFIG_HOME/.android` (0.8.3 first shipped like that). Before
+   uploading, check the certificate: `apksigner verify --print-certs` must show
+   SHA-256 `8309da94…`. Never ship
    `assembleDebug`: a debuggable APK runs largely in the ART interpreter and was
    measured at ~3x slower cold start with heavy UI jank.
 4. Create the release as a **draft** with both APKs (upload `Grooveo-*.apk`

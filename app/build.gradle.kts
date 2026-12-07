@@ -82,6 +82,14 @@ android {
         }
     }
 
+    // Always the keystore in ~/.android: with XDG_CONFIG_HOME set (HyDE sets it) the
+    // Android tools otherwise make and use a new one in $XDG_CONFIG_HOME/.android,
+    // and a release signed with that can't update the installed app (0.8.3 shipped so).
+    val homeDebugKeystore = file("${System.getProperty("user.home")}/.android/debug.keystore")
+    if (homeDebugKeystore.exists()) {
+        signingConfigs.getByName("debug") { storeFile = homeDebugKeystore }
+    }
+
     buildTypes {
         release {
             // R8 only drops unused library code (see proguard-rules.pro: the app's own
